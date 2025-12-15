@@ -10,13 +10,12 @@ import info.preva1l.advancedserverzones.network.Message;
 import info.preva1l.advancedserverzones.network.Payload;
 import info.preva1l.trashcan.flavor.annotations.Configure;
 import info.preva1l.trashcan.flavor.annotations.Service;
-import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
-import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.spigotmc.event.player.PlayerSpawnLocationEvent;
 
 import java.time.Duration;
@@ -72,7 +71,7 @@ public final class TransferService implements Listener {
 //        bars.forEach(player::hideBossBar);
         //</editor-fold>
 
-        if (player.getProtocolVersion() >= 766) player.storeCookie(COOKIE_KEY, data.getNonce()); // only if client is 1.20.5+
+        //if (player.getProtocolVersion() >= 766) player.storeCookie(COOKIE_KEY, data.getNonce()); // only if client is 1.20.5+
 
         ByteArrayDataOutput output = ByteStreams.newDataOutput();
         output.writeUTF("Connect");
@@ -80,20 +79,11 @@ public final class TransferService implements Listener {
         player.sendPluginMessage(AdvancedServerZones.instance, "BungeeCord", output.toByteArray());
     }
 
-    @SuppressWarnings("UnstableApiUsage")
     @EventHandler
-    public void preConnect(AsyncPlayerConnectionConfigureEvent event) {
-        byte[] data = null;
-        try {
-             data = event.getConnection().retrieveCookie(COOKIE_KEY).get(2, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            // do nothing
-        }
-        if (data == null) return;
-
+    public void preConnect(AsyncPlayerPreLoginEvent event) {
         int i = 0;
-        while (!cache.asMap().containsKey(event.getConnection().getProfile().getId())) {
-            if (i++ >= 100) break;
+        while (!cache.asMap().containsKey(event.getPlayerProfile().getId())) {
+            if (i++ >= 50) break;
             try {
                 TimeUnit.MILLISECONDS.sleep(10);
             } catch (InterruptedException e) {

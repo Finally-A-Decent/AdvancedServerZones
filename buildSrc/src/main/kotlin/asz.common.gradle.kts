@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    paper("1.21.8-R0.1-SNAPSHOT")
+    paper("1.21.4-R0.1-SNAPSHOT")
 
     compileOnly("org.projectlombok:lombok:1.18.38")
     annotationProcessor("org.projectlombok:lombok:1.18.38")
